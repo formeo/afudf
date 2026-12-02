@@ -1,3 +1,8 @@
+1.5.9
+[*] CI: FPC download via curl.exe with mirror fallback (SourceForge serves HTML to Invoke-WebRequest)
+[*] CI: release archives are flat, single afudf- prefix in names
+[*] Version sync with release tag
+
 1.5.8
 [*] Fix x64: object handles are Int64, SQL declarations use BIGINT
 [*] Validate object handles via shared registry in afmmngr (crash protection)

@@ -141,13 +141,18 @@ jobs:
 
       - name: Package artifacts
         run: |
-          cd artifacts
-          for d in */; do
-            (cd "$d" && zip -r "../afudf-${d%/}.zip" .)
+          # плоские архивы: dll/so в корне zip, без вложенных каталогов модулей
+          for d in artifacts/*/; do
+            name=$(basename "$d"); name=${name#afudf-}
+            mkdir -p flat
+            find "$d" -type f \( -name '*.dll' -o -name '*.so' \) -exec cp {} flat/ \;
+            (cd flat && zip -q -r "../afudf-$name.zip" .)
+            rm -rf flat
           done
+          ls -la *.zip
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: artifacts/*.zip
+          files: afudf-*.zip
