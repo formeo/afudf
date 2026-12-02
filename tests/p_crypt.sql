@@ -89,6 +89,15 @@ BEGIN
   resinfo='1.5 Тест пройден успешно!';SUSPEND;
   -- ТЕСТ №1.5 КОНЕЦ --
 
+  -- ТЕСТ №1.6 --
+  resinfo='1.6 Тест на получения хеш-значения бинарного блоба с нулевым байтом';SUSPEND;
+  mess=CryptSha1Blob(cast('AB'||ascii_char(0)||'CD' as blob sub_type binary));
+  resinfo = 'Хеш = '|| mess;  SUSPEND;
+  if (trim(mess)<>'5e5ce29714682b63d04aa69501751cc91bbb6179') then
+    EXCEPTION UDF_TESTUNIT_EXP 'CryptSha1Blob. Не верно хеш значение для бинарного блоба.'||mess;
+  resinfo='1.6 Тест пройден успешно!';SUSPEND;
+  -- ТЕСТ №1.6 КОНЕЦ --
+
   -- Конец:Тест SHA1
   resinfo='1. Конец: Тест на  SHA1';SUSPEND;
   -------------------------------------------------------------------------------------------------------------------------------------------------
@@ -137,6 +146,16 @@ BEGIN
     EXCEPTION UDF_TESTUNIT_EXP 'Не верно хеш значение для  не существующего файла';
   resinfo='2.5 Тест пройден успешно!';SUSPEND;
   -- ТЕСТ №2.5 КОНЕЦ --
+
+  -- ТЕСТ №2.6 --
+  resinfo='2.6 Тест на получения хеш-значения бинарного блоба с нулевым байтом';SUSPEND;
+  mess=CRYPTMD5BLOB(cast('AB'||ascii_char(0)||'CD' as blob sub_type binary));
+  resinfo = 'Хеш = '|| mess;  SUSPEND;
+  if (trim(mess)<>'580dfde355cb3ceb91f01544d9918f9c') then
+    EXCEPTION UDF_TESTUNIT_EXP 'CRYPTMD5BLOB. Не верно хеш значение для бинарного блоба.'||mess;
+  resinfo='2.6 Тест пройден успешно!';SUSPEND;
+  -- ТЕСТ №2.6 КОНЕЦ --
+
   -- Конец:Тест SHA1
   resinfo='2. Конец: Тест на  MD5';SUSPEND;
 
@@ -185,6 +204,16 @@ BEGIN
     EXCEPTION UDF_TESTUNIT_EXP 'Не верно хеш значение для  не существующего файла';
   resinfo='3.5 Тест пройден успешно!';SUSPEND;
   -- ТЕСТ №3.5 КОНЕЦ --
+
+  -- ТЕСТ №3.6 --
+  resinfo='3.6 Тест на получения хеш-значения бинарного блоба с нулевым байтом';SUSPEND;
+  mess=CRYPTCRC32BLOB(cast('AB'||ascii_char(0)||'CD' as blob sub_type binary));
+  resinfo = 'Хеш = '|| mess;  SUSPEND;
+  if (trim(mess)<>'38498F1D') then
+    EXCEPTION UDF_TESTUNIT_EXP 'CRYPTCRC32BLOB. Не верно хеш значение для бинарного блоба.'||mess;
+  resinfo='3.6 Тест пройден успешно!';SUSPEND;
+  -- ТЕСТ №3.6 КОНЕЦ --
+
   -- Конец:Тест SHA1
   resinfo='3. Конец: Тест на  CRC32';SUSPEND;
 

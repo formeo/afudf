@@ -92,7 +92,8 @@ begin
        FillBuffer(Blob,B,blen,ReadLength);
        if ReadLength>0 then
        begin
-         s:= SHA1Print(SHA1Buffer(Pointer(B)^,blen));
+         { hash only bytes actually read, not the uninitialized tail }
+         s:= SHA1Print(SHA1Buffer(Pointer(B)^,ReadLength));
          result := ib_util_malloc(GetSizeAllocSmart(s,max_len_declare)+1);
          StrPLCopy(result,s,max_len_declare);
        end
@@ -163,6 +164,7 @@ function CryptCRC32Blob(var Blob:TFBBlob):PChar;cdecl;
 var B:PChar;
     ReadLength:Integer;
     blen: LongInt;
+    res: dword;
     s : string;
 begin
    try
@@ -174,7 +176,14 @@ begin
        FillBuffer(Blob,B,blen,ReadLength);
        if ReadLength>0 then
        begin
-         s := CryptCRC32s(B);
+         { binary blob: hash ReadLength raw bytes,
+           not a C string truncated at the first #0 }
+         res := crc32(Cardinal($FFFFFFFF), nil, 0);
+         res := crc32(res, PByte(B), ReadLength);
+         if res<>0 then
+           s := IntToHex(res,8)
+         else
+           s := '';
          if (s='') then
            exit(nil);
          Result := ib_util_malloc(GetSizeAllocSmart(s,max_len_declareCrc)+1);
@@ -250,7 +259,8 @@ begin
      FillBuffer(Blob,B,Blob.TotalLength,ReadLength);
      if ReadLength>0 then
      begin
-       s:= MD5Print(MD5Buffer(B^,Blob.TotalLength));
+       { hash only bytes actually read, not the uninitialized tail }
+       s:= MD5Print(MD5Buffer(B^,ReadLength));
        Result := ib_util_malloc(GetSizeAllocSmart(s,max_len_declareMd5)+1);
        StrPLCopy(Result,PChar(s),max_len_declareMd5);
      end
